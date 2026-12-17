@@ -129,6 +129,8 @@ function loadData() {
         deliveries = snapshot.docs.map(doc => ({ docId: doc.id, ...doc.data() }));
         renderDeliveries();
     }, err => console.error('❌ Error leyendo entregas:', err));
+
+    initDeliveryPointsListener();
 }
 
 async function saveFolderToCloud(folder) { await db.collection('folders').doc(folder.id).set(folder); }
@@ -290,6 +292,9 @@ function bindEvents() {
     $('#btnCancelDelivery').addEventListener('click', () => closeModal($('#deliveryModalOverlay')));
     $('#deliveryForm').addEventListener('submit', handleDeliverySubmit);
 
+    bindDeliveryPointsEvents();
+    bindDeliveriesModuleEvents();
+
     // Delivery image upload
     const dImgArea = $('#deliveryImageUploadArea');
     const dImgInput = $('#deliveryImage');
@@ -320,15 +325,28 @@ function bindEvents() {
     });
 
     // Close overlays on click outside / Escape
-    ['modalOverlay', 'stockModalOverlay', 'deleteModalOverlay', 'folderModalOverlay', 'deleteFolderModalOverlay', 'deliveryModalOverlay', 'deliveryImageViewerOverlay'].forEach(id => {
+    const modalIds = [
+        'modalOverlay',
+        'stockModalOverlay',
+        'deleteModalOverlay',
+        'folderModalOverlay',
+        'deleteFolderModalOverlay',
+        'deliveryModalOverlay',
+        'deliveryImageViewerOverlay',
+        'deliveryPointsModalOverlay',
+        'whatsappBatchModalOverlay'
+    ];
+    modalIds.forEach(id => {
         const el = $('#' + id);
-        el.addEventListener('click', (e) => { if (e.target === el) closeModal(el); });
+        if (el) el.addEventListener('click', (e) => { if (e.target === el) closeModal(el); });
     });
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-            ['modalOverlay', 'stockModalOverlay', 'deleteModalOverlay', 'folderModalOverlay', 'deleteFolderModalOverlay', 'deliveryModalOverlay', 'deliveryImageViewerOverlay']
-                .forEach(id => closeModal($('#' + id)));
+            modalIds.forEach(id => {
+                const el = $('#' + id);
+                if (el) closeModal(el);
+            });
         }
     });
 }
@@ -1039,14 +1057,6 @@ async function deleteSaleEntry(docId, productId, quantity) {
 }
 
 // ===== FEATURE 2: Delivery Reminders =====
-function openDeliveryModal() {
-    $('#deliveryForm').reset();
-    $('#editDeliveryId').value = '';
-    $('#deliveryImageUploadArea').classList.remove('has-image');
-    $('#deliveryImagePreview').src = '';
-    openModal($('#deliveryModalOverlay'));
-}
-
 function handleDeliveryImageSelect(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -1061,80 +1071,9 @@ function handleDeliveryImageSelect(e) {
     reader.readAsDataURL(file);
 }
 
-async function handleDeliverySubmit(e) {
-    e.preventDefault();
-    const models = $('#deliveryModels').value.trim();
-    const clientName = $('#deliveryClientName').value.trim();
-    const clientPhone = $('#deliveryClientPhone').value.trim();
-    const date = $('#deliveryDate').value;
-    const time = $('#deliveryTime').value;
-    const image = $('#deliveryImagePreview').src || '';
-
-    if (!models || !clientName || !clientPhone || !date || !time) {
-        showToast('Completa todos los campos obligatorios', 'error');
-        return;
-    }
-
-    const deliveryDateTime = new Date(`${date}T${time}`).toISOString();
-    const editId = $('#editDeliveryId').value;
-
-    const delivery = {
-        id: editId || generateId(),
-        models,
-        clientName,
-        clientPhone,
-        deliveryDateTime,
-        image: image.startsWith('data:') ? image : '',
-        notified: false,
-        completed: false,
-        createdAt: new Date().toISOString()
-    };
-
-    try {
-        await db.collection('deliveries').doc(delivery.id).set(delivery);
-        showToast('Entrega programada ✅', 'success');
-        closeModal($('#deliveryModalOverlay'));
-    } catch (err) {
-        console.error('Error guardando entrega:', err);
-        showToast('Error al guardar entrega', 'error');
-    }
-}
-
 function toggleDeliveriesPanel() {
     const section = $('#deliveriesSection');
     section.style.display = section.style.display === 'none' ? 'block' : 'none';
-}
-
-function renderDeliveries() {
-    const container = $('#deliveriesList');
-    const pending = deliveries.filter(d => !d.completed);
-
-    if (pending.length === 0) {
-        container.innerHTML = '<p class="chart-empty">No hay entregas programadas.</p>';
-        return;
-    }
-
-    container.innerHTML = pending.map(d => {
-        const dt = new Date(d.deliveryDateTime);
-        const dateStr = dt.toLocaleDateString('es-MX', { weekday:'short', day:'2-digit', month:'short' });
-        const timeStr = dt.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
-        const isPast = dt < new Date();
-        return `
-        <div class="delivery-card ${isPast ? 'delivery-past' : ''}">
-            <div class="delivery-card-main">
-                <div class="delivery-info">
-                    <span class="delivery-models">📦 ${escapeHtml(d.models)}</span>
-                    <span class="delivery-client">👤 ${escapeHtml(d.clientName)} · 📞 ${escapeHtml(d.clientPhone)}</span>
-                    <span class="delivery-datetime">📅 ${dateStr} a las ${timeStr}</span>
-                </div>
-                <div class="delivery-actions">
-                    ${d.image ? `<button class="card-action-btn" onclick="viewDeliveryImage('${d.id}')">📸</button>` : ''}
-                    <button class="card-action-btn" onclick="completeDelivery('${d.id}')" title="Marcar completada">✅</button>
-                    <button class="card-action-btn delete" onclick="deleteDelivery('${d.id}')" title="Eliminar">🗑️</button>
-                </div>
-            </div>
-        </div>`;
-    }).join('');
 }
 
 function viewDeliveryImage(id) {

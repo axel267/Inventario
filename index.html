@@ -436,9 +436,18 @@
                     <span class="chart-icon">🚚</span>
                     <h3 class="chart-title">Próximas Entregas</h3>
                 </div>
-                <button class="chart-toggle" id="btnCloseDeliveries">✕</button>
+                <div class="deliveries-header-actions">
+                    <button type="button" class="btn-delivery-points" id="btnOpenDeliveryPointsModal">
+                        Puntos de Entrega
+                    </button>
+                    <button class="chart-toggle" id="btnCloseDeliveries">✕</button>
+                </div>
             </div>
             <div class="history-body">
+                <div class="deliveries-toolbar">
+                    <div id="deliveryFilterChips" class="dp-filter-chips"></div>
+                    <button type="button" id="btnOpenBatchWhatsApp" class="btn-batch-whatsapp" style="display:none;"></button>
+                </div>
                 <div id="deliveriesList" class="deliveries-list">
                     <p class="chart-empty">No hay entregas programadas.</p>
                 </div>
@@ -733,10 +742,19 @@
     <div class="modal-overlay" id="deliveryModalOverlay">
         <div class="modal">
             <div class="modal-header">
-                <h2>Programar Entrega</h2>
+                <h2 id="deliveryModalTitle">Programar Entrega</h2>
                 <button class="modal-close" id="btnCloseDeliveryModal">&times;</button>
             </div>
             <form id="deliveryForm" class="modal-body">
+                <div class="form-group">
+                    <label for="deliveryPointSelect">Punto de Entrega</label>
+                    <select id="deliveryPointSelect" class="form-input"></select>
+                    <small id="deliveryPointAutoHint" class="form-hint"></small>
+                </div>
+                <div class="form-group" id="deliveryCustomPointGroup" style="display:none;">
+                    <label for="deliveryCustomPointName">Nombre del punto personalizado</label>
+                    <input type="text" id="deliveryCustomPointName" class="form-input" placeholder="Ej: Plaza Costco, Domicilio...">
+                </div>
                 <div class="form-group">
                     <label for="deliveryModels">Modelos a entregar *</label>
                     <input type="text" id="deliveryModels" class="form-input" placeholder="Ej: Crocs Classic + Crocs Echo" required>
@@ -749,13 +767,15 @@
                     <label for="deliveryClientPhone">Teléfono del cliente *</label>
                     <input type="tel" id="deliveryClientPhone" class="form-input" placeholder="Ej: 5525501234" required>
                 </div>
-                <div class="form-group">
-                    <label for="deliveryDate">Fecha de entrega *</label>
-                    <input type="date" id="deliveryDate" class="form-input" required>
-                </div>
-                <div class="form-group">
-                    <label for="deliveryTime">Hora de entrega *</label>
-                    <input type="time" id="deliveryTime" class="form-input" required>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="deliveryDate">Fecha de entrega *</label>
+                        <input type="date" id="deliveryDate" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="deliveryTime">Hora de entrega *</label>
+                        <input type="time" id="deliveryTime" class="form-input" required>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="deliveryImage">Captura / Comprobante (opcional)</label>
@@ -771,9 +791,103 @@
                 <input type="hidden" id="editDeliveryId" value="">
                 <div class="form-actions">
                     <button type="button" class="btn-cancel" id="btnCancelDelivery">Cancelar</button>
-                    <button type="submit" class="btn-save">Guardar Entrega</button>
+                    <button type="submit" class="btn-save" id="btnSaveDelivery">Guardar Entrega</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- MODAL: Delivery Points Catalog (CRUD)       -->
+    <!-- ============================================ -->
+    <div class="modal-overlay" id="deliveryPointsModalOverlay">
+        <div class="modal modal-wide">
+            <div class="modal-header">
+                <h2>Puntos de Entrega</h2>
+                <button class="modal-close" id="btnCloseDeliveryPointsModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="deliveryPointsList" class="dp-list"></div>
+
+                <div class="dp-form-divider"></div>
+
+                <form id="deliveryPointForm" class="dp-form">
+                    <h3 id="dpFormTitle" class="dp-form-title">Agregar Punto de Entrega</h3>
+                    <input type="hidden" id="dpEditId" value="">
+                    <div class="form-group">
+                        <label for="dpName">Nombre del punto *</label>
+                        <input type="text" id="dpName" class="form-input" placeholder="Ej: Plaza Costco" required>
+                    </div>
+                    <div class="form-group dp-checkbox-group">
+                        <label class="dp-checkbox-label">
+                            <input type="checkbox" id="dpIsFlexible">
+                            <span>Horario flexible (cualquier día, horario a acordar)</span>
+                        </label>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="dpDefaultDay">Día predeterminado</label>
+                            <select id="dpDefaultDay" class="form-input">
+                                <option value="">Cualquier día</option>
+                                <option value="0">Domingo</option>
+                                <option value="1">Lunes</option>
+                                <option value="2">Martes</option>
+                                <option value="3">Miércoles</option>
+                                <option value="4">Jueves</option>
+                                <option value="5">Viernes</option>
+                                <option value="6">Sábado</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="dpDefaultTime">Hora predeterminada</label>
+                            <input type="time" id="dpDefaultTime" class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="dpNotes">Referencia / Notas (opcional)</label>
+                        <input type="text" id="dpNotes" class="form-input" placeholder="Ej: Frente a la entrada principal">
+                    </div>
+                    <div class="form-group">
+                        <label for="dpMessageTemplate">Plantilla de WhatsApp</label>
+                        <textarea id="dpMessageTemplate" class="form-input form-textarea" rows="3"></textarea>
+                        <small class="form-hint">Variables disponibles: {cliente}, {producto}, {punto}, {fecha}, {hora}</small>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" id="btnCancelPointEdit" style="display:none;">Cancelar edición</button>
+                        <button type="submit" class="btn-save" id="btnSavePoint">Guardar Punto</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- MODAL: Batch WhatsApp Confirmation          -->
+    <!-- ============================================ -->
+    <div class="modal-overlay" id="whatsappBatchModalOverlay">
+        <div class="modal modal-wide">
+            <div class="modal-header">
+                <h2 id="batchModalTitle">Confirmar entregas</h2>
+                <button class="modal-close" id="btnCloseBatchModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <div class="batch-template-header">
+                        <label for="batchMessageTemplate">Plantilla del mensaje</label>
+                        <button type="button" id="btnSaveBatchTemplate" class="btn-save-template" style="display:none;">
+                            Guardar plantilla en este punto
+                        </button>
+                    </div>
+                    <textarea id="batchMessageTemplate" class="form-input form-textarea" rows="3"></textarea>
+                    <small class="form-hint">Variables: {cliente}, {producto}, {punto}, {fecha}, {hora}</small>
+                </div>
+
+                <div class="batch-action-bar">
+                    <button type="button" id="btnBatchSendNext" class="btn-batch-next"></button>
+                </div>
+
+                <div id="batchClientsList" class="batch-clients-list"></div>
+            </div>
         </div>
     </div>
 
@@ -793,6 +907,9 @@
     </div>
 
     <script src="folderThemes.js"></script>
+    <script src="deliveryUtils.js"></script>
+    <script src="deliveryPoints.js"></script>
+    <script src="deliveriesModule.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

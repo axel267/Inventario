@@ -1,8 +1,12 @@
-const CACHE_NAME = 'inventario-v4';
+const CACHE_NAME = 'inventario-v5';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './folderThemes.js',
+  './deliveryUtils.js',
+  './deliveryPoints.js',
+  './deliveriesModule.js',
   './app.js',
   './icon.png',
   './manifest.json',

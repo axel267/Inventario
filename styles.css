@@ -2931,3 +2931,453 @@ body::after {
 }
 .folder-card.theme-minion .folder-card-count,
 .folder-card.theme-minion .folder-card-count span { color: #93c5fd; }
+
+
+/* ========================================
+   DELIVERY POINTS & WHATSAPP CONFIRMATIONS
+   ======================================== */
+.deliveries-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.btn-delivery-points {
+    background: rgba(56, 232, 255, 0.12);
+    border: 1px solid rgba(56, 232, 255, 0.4);
+    color: var(--neon-cyan);
+    padding: 0.36rem 0.72rem;
+    border-radius: 7px;
+    font-family: 'Chakra Petch', 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.btn-delivery-points:hover {
+    background: rgba(56, 232, 255, 0.22);
+    border-color: var(--neon-cyan);
+    color: #fff;
+}
+
+.deliveries-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-bottom: 0.9rem;
+}
+
+.dp-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.dp-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.36rem 0.72rem;
+    border-radius: 999px;
+    background: rgba(15, 24, 31, 0.85);
+    border: 1px solid #354450;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.dp-filter-chip:hover {
+    border-color: var(--neon-cyan);
+    color: var(--text-primary);
+}
+.dp-filter-chip.active {
+    background: rgba(56, 232, 255, 0.16);
+    border-color: var(--neon-cyan);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(56, 232, 255, 0.18);
+}
+
+.dp-chip-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.32rem;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.16);
+    color: var(--text-primary);
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+.dp-filter-chip.active .dp-chip-count {
+    background: var(--neon-cyan);
+    color: #071016;
+}
+
+.btn-batch-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    padding: 0.5rem 0.95rem;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(37, 211, 102, 0.2) 0%, rgba(18, 140, 126, 0.28) 100%);
+    border: 1px solid rgba(37, 211, 102, 0.55);
+    color: #86efac;
+    font-family: 'Chakra Petch', 'Inter', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.btn-batch-whatsapp:hover {
+    background: linear-gradient(135deg, rgba(37, 211, 102, 0.34) 0%, rgba(18, 140, 126, 0.42) 100%);
+    border-color: #25d366;
+    color: #fff;
+    box-shadow: 0 0 16px rgba(37, 211, 102, 0.25);
+}
+
+.wa-icon-svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.inline-svg-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.delivery-card.delivery-confirmed {
+    border-left-color: #25d366;
+}
+
+.delivery-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.15rem;
+}
+
+.delivery-point-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(168, 85, 247, 0.16);
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    color: #e9d5ff;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+.delivery-point-badge.unassigned {
+    background: rgba(148, 163, 184, 0.12);
+    border-color: rgba(148, 163, 184, 0.35);
+    color: var(--text-muted);
+}
+
+.delivery-confirm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.71rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.delivery-confirm-badge.sent {
+    background: rgba(37, 211, 102, 0.15);
+    border: 1px solid rgba(37, 211, 102, 0.45);
+    color: #86efac;
+}
+.delivery-confirm-badge.sent:hover {
+    background: rgba(37, 211, 102, 0.26);
+}
+.delivery-confirm-badge.pending {
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.32);
+    color: var(--neon-amber);
+}
+.delivery-confirm-badge.pending:hover {
+    background: rgba(251, 191, 36, 0.2);
+}
+
+.card-action-btn.whatsapp {
+    color: #4ade80;
+    border-color: rgba(37, 211, 102, 0.45);
+    background: rgba(37, 211, 102, 0.1);
+}
+.card-action-btn.whatsapp:hover {
+    color: #fff;
+    border-color: #25d366;
+    background: rgba(37, 211, 102, 0.32);
+}
+
+.modal-wide {
+    max-width: 580px;
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.form-hint {
+    display: block;
+    margin-top: 0.32rem;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.dp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    max-height: 240px;
+    overflow-y: auto;
+    padding-right: 0.15rem;
+}
+
+.dp-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 8px;
+    background: rgba(10, 17, 23, 0.85);
+    border: 1px solid #303f4b;
+}
+
+.dp-list-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+.dp-list-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+}
+.dp-list-schedule {
+    font-size: 0.76rem;
+    color: var(--neon-cyan);
+    font-weight: 600;
+}
+.dp-list-notes {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.dp-list-actions {
+    display: flex;
+    gap: 0.35rem;
+    flex-shrink: 0;
+}
+
+.dp-form-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1rem 0;
+}
+
+.dp-form-title {
+    font-family: 'Chakra Petch', 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: var(--neon-cyan);
+    margin-bottom: 0.8rem;
+}
+
+.dp-checkbox-label {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 0.5rem;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    font-size: 0.84rem !important;
+    color: var(--text-primary) !important;
+    cursor: pointer;
+}
+.dp-checkbox-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--neon-cyan);
+}
+
+.batch-template-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+}
+.batch-template-header label {
+    margin-bottom: 0;
+}
+
+.btn-save-template {
+    background: rgba(56, 232, 255, 0.12);
+    border: 1px solid rgba(56, 232, 255, 0.35);
+    color: var(--neon-cyan);
+    border-radius: 6px;
+    padding: 0.22rem 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.btn-save-template:hover {
+    background: rgba(56, 232, 255, 0.24);
+    color: #fff;
+}
+
+.batch-action-bar {
+    margin-bottom: 0.9rem;
+}
+
+.btn-batch-next {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.78rem 1rem;
+    border-radius: 9px;
+    background: linear-gradient(90deg, #16a34a 0%, #15803d 100%);
+    border: 1.5px solid #4ade80;
+    color: #fff;
+    font-family: 'Chakra Petch', 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(37, 211, 102, 0.25);
+    transition: var(--transition);
+}
+.btn-batch-next:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 0 24px rgba(37, 211, 102, 0.42);
+}
+.btn-batch-next:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background: #1f2b33;
+    border-color: #3f4e5a;
+    box-shadow: none;
+}
+
+.batch-clients-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.batch-client-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    background: rgba(10, 17, 23, 0.85);
+    border: 1px solid #303f4b;
+    transition: var(--transition);
+}
+.batch-client-row.is-sent {
+    border-color: rgba(37, 211, 102, 0.35);
+    background: rgba(20, 40, 30, 0.35);
+}
+
+.batch-check-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+}
+.batch-check-wrap input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #25d366;
+    flex-shrink: 0;
+}
+
+.batch-client-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+}
+.batch-client-name {
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: var(--text-primary);
+}
+.batch-client-sub {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.batch-row-right {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+}
+
+.batch-status-pill {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.16rem 0.5rem;
+    border-radius: 999px;
+}
+.batch-status-pill.pending {
+    background: rgba(251, 191, 36, 0.12);
+    color: var(--neon-amber);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+}
+.batch-status-pill.sent {
+    background: rgba(37, 211, 102, 0.15);
+    color: #86efac;
+    border: 1px solid rgba(37, 211, 102, 0.4);
+}
+
+.batch-row-send-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.32rem 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+@media (max-width: 560px) {
+    .form-row-2 {
+        grid-template-columns: 1fr;
+    }
+    .batch-client-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .batch-row-right {
+        justify-content: space-between;
+    }
+    .btn-batch-whatsapp {
+        width: 100%;
+    }
+}
