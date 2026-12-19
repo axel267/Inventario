@@ -184,6 +184,8 @@ async function handleDeliverySubmit(e) {
         deliveryPointId,
         deliveryPointName,
         confirmationSent: existing ? Boolean(existing.confirmationSent) : false,
+        clientConfirmed: existing ? Boolean(existing.clientConfirmed) : false,
+        inBag: existing ? Boolean(existing.inBag) : false,
         image: image.startsWith('data:') ? image : '',
         notified: existing ? Boolean(existing.notified) : false,
         completed: existing ? Boolean(existing.completed) : false,
@@ -318,6 +320,8 @@ function renderDeliveryCard(d) {
     const pointLabel = (point && point.name) || d.deliveryPointName || 'Sin asignar';
     const isUnassigned = !d.deliveryPointId && !d.deliveryPointName;
     const isConfirmed = Boolean(d.confirmationSent);
+    const isClientConfirmed = Boolean(d.clientConfirmed);
+    const isInBag = Boolean(d.inBag);
 
     return `
         <div class="delivery-card ${isPast ? 'delivery-past' : ''} ${isConfirmed ? 'delivery-confirmed' : ''}">
@@ -352,8 +356,57 @@ function renderDeliveryCard(d) {
                     <button type="button" class="card-action-btn delete" onclick="deleteDelivery('${d.id}')" title="Eliminar">✕</button>
                 </div>
             </div>
+            <div class="delivery-status-controls">
+                <div class="delivery-dropdown-wrap">
+                    <label class="delivery-dropdown-label" for="clientConf_${d.id}">Asistencia</label>
+                    <div class="delivery-select-box ${isClientConfirmed ? 'is-client-confirmed' : ''}">
+                        ${isClientConfirmed ? CHECK_ICON_SVG : ''}
+                        <select id="clientConf_${d.id}"
+                            class="delivery-status-select"
+                            aria-label="Confirmación del cliente"
+                            onchange="updateDeliveryStatusField('${d.id}', 'clientConfirmed', this.value === 'true')">
+                            <option value="false" ${!isClientConfirmed ? 'selected' : ''}>No confirmada</option>
+                            <option value="true" ${isClientConfirmed ? 'selected' : ''}>Confirmada</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="delivery-dropdown-wrap">
+                    <label class="delivery-dropdown-label" for="inBag_${d.id}">Bolsa</label>
+                    <div class="delivery-select-box ${isInBag ? 'is-in-bag' : ''}">
+                        ${isInBag ? CHECK_ICON_SVG : ''}
+                        <select id="inBag_${d.id}"
+                            class="delivery-status-select"
+                            aria-label="Estado en bolsa"
+                            onchange="updateDeliveryStatusField('${d.id}', 'inBag', this.value === 'true')">
+                            <option value="false" ${!isInBag ? 'selected' : ''}>No en bolsa</option>
+                            <option value="true" ${isInBag ? 'selected' : ''}>En bolsa</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
         </div>
     `;
+}
+
+async function updateDeliveryStatusField(id, field, value) {
+    if (field !== 'clientConfirmed' && field !== 'inBag') return;
+    const target = deliveries.find(x => x.id === id);
+    if (!target) return;
+
+    const boolVal = Boolean(value);
+    target[field] = boolVal;
+    renderDeliveries();
+
+    try {
+        await db.collection('deliveries').doc(id).set({ [field]: boolVal }, { merge: true });
+        const label = field === 'clientConfirmed'
+            ? (boolVal ? 'Cliente confirmado' : 'Cliente sin confirmar')
+            : (boolVal ? 'Pedido en bolsa' : 'Pedido fuera de bolsa');
+        showToast(label, boolVal ? 'success' : 'info');
+    } catch (err) {
+        console.error(`[ERROR] Updating ${field}:`, err);
+        showToast('Error al actualizar el estado de la entrega', 'error');
+    }
 }
 
 async function markDeliveryConfirmation(id, value) {
